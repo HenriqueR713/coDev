@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor Online</title>
+<link rel="stylesheet" href="/vendor/xterm/xterm.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#181b20;color:#e6e6e6;font:14px system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:8px;padding:8px 12px}
+  select,button{font:inherit;color:inherit;background:#2c313a;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+  button:not(:disabled):hover{filter:brightness(1.15)}
+  #run:not(:disabled){background:#2ec27e;color:#0b1f15;font-weight:600}
+  #stop:not(:disabled){background:#e5484d;color:#fff;font-weight:600}
+  #status{color:#9aa3b2}
+  #editor{flex:1;min-height:120px;overflow:hidden}
+  #handle{height:7px;flex:none;background:#2c313a;cursor:ns-resize;touch-action:none;position:relative}
+  #handle:hover,#handle.drag{background:#3d6fb4}
+  #handle::after{content:"";position:absolute;left:50%;top:2px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:#6b7380}
+  #panel{flex:none;display:flex;flex-direction:column;min-height:34px;background:#111418}
+  #ptabs{display:flex;align-items:center;gap:2px;padding:0 8px;background:#1c2026;height:34px;flex:none}
+  #ptabs .tab{background:none;border-radius:0;border-bottom:2px solid transparent;padding:7px 12px;color:#9aa3b2}
+  #ptabs .tab.on{color:#fff;border-bottom-color:#3d6fb4}
+  #ptabs .sp{flex:1}
+  #ptabs .icon{padding:4px 10px;background:none}
+  #terminal,#errors{flex:1;min-height:0}
+  #terminal{padding:8px;overflow:hidden}
+  #errors{overflow:auto;padding:8px 12px;background:#14171b}
+  .collapsed #terminal,.collapsed #errors{display:none}
+  .hide{display:none!important}
+  #errors h2{margin:0 0 6px;font-size:13px;color:#9aa3b2;font-weight:600}
+  #errors .item{display:block;width:100%;text-align:left;background:none;padding:4px 6px;border-radius:4px;margin:0}
+  #errors .item:hover{background:#242a33}
+  .err{color:#ff7b72}.warn{color:#e3b341}.muted{color:#9aa3b2}
+  #errors pre{margin:6px 0 0;white-space:pre-wrap;font:12px ui-monospace,Consolas,monospace;color:#c9d1d9}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;text-align:center}
+  .sep{width:1px;height:20px;background:#2c313a;margin:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <button id="new" title="Novo arquivo">Novo</button>
+  <button id="open" title="Abrir arquivo do computador">Abrir</button>
+  <span class="sep"></span>
+  <button id="run" title="Ctrl+Enter">▶ Executar</button>
+  <button id="stop">■ Parar</button>
+  <button id="save" title="Ctrl+S">Salvar</button>
+  <span class="sep"></span>
+  <span id="status"></span>
+  <span style="flex:1"></span>
+  <label class="muted" for="lang">Linguagem</label>
+  <select id="lang" aria-label="Linguagem"></select>
+  <input id="file" type="file" accept=".c,.py,.js,.txt,text/plain" hidden>
+</header>
+<div id="editor"></div>
+<div id="handle" title="Arraste para redimensionar"></div>
+<section id="panel">
+  <div id="ptabs">
+    <button class="tab on" id="tab-term">Terminal</button>
+    <button class="tab" id="tab-err">Erros<span class="badge hide" id="badge"></span></button>
+    <span class="sp"></span>
+    <button class="icon" id="toggle" title="Recolher / expandir painel">▾</button>
+  </div>
+  <div id="terminal"></div>
+  <div id="errors" class="hide"></div>
+</section>
+<script src="/vendor/xterm/xterm.js"></script>
+<script src="/vendor/xterm/addon-fit.js"></script>
+<script src="/vendor/monaco/vs/loader.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
