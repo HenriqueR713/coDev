@@ -6,8 +6,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Iniciando o Editor Online em http://localhost:3000 ...
+echo Iniciando o Editor Online em http://localhost:3001 ...
 echo Feche esta janela para parar o servidor.
-start "" /b cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:3000"
+start "" /b cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:3001"
 node server.js
 pause
